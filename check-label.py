@@ -1,7 +1,7 @@
 import pandas as pd
 
 # --- INPUT THE FILENAME YOU WANT TO CHECK ---
-original_image_id = "ISIC_0029897" # <-- CHANGE THIS to the original ID of your test.jpg
+original_image_id = "ISIC_0024545" # <-- CHANGE THIS to the original ID of your test.jpg
 # ---------------------------------------------
 
 csv_path = 'skin-disease-dataset/HAM10000_metadata.csv'

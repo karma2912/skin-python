@@ -32,6 +32,18 @@ CLASS_NAMES = [
     'akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc'
 ]
 
+# Dictionary to map class abbreviations to full names for better readability
+CLASS_NAMES_FULL = {
+    'akiec': 'Actinic Keratoses and Intraepithelial Carcinoma',
+    'bcc': 'Basal Cell Carcinoma',
+    'bkl': 'Benign Keratosis-like Lesions',
+    'df': 'Dermatofibroma',
+    'mel': 'Melanoma',
+    'nv': 'Melanocytic Nevi',
+    'vasc': 'Vascular Lesions'
+}
+
+
 # Set the device to use for prediction
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -125,14 +137,14 @@ def predict(image_path, model, device):
 if __name__ == "__main__":
     # Check if the model file and image file exist
     if not os.path.exists(MODEL_PATH):
-        print(f"Error: Model file not found at {MODEL_PATH}")
+        print(f"❌ Error: Model file not found at '{MODEL_PATH}'. Please check the path.")
         exit()
     if not os.path.exists(IMAGE_PATH):
-        print(f"Error: Test image not found at {IMAGE_PATH}")
+        print(f"❌ Error: Test image not found at '{IMAGE_PATH}'. Please check the path.")
         exit()
 
     # Load the trained model
-    print(f"Loading model from {MODEL_PATH}...")
+    print(f"🧠 Loading model from '{MODEL_PATH}'...")
     # Initialize the model structure
     model = EnhancedModel(
         model_name=MODEL_NAME,
@@ -143,20 +155,21 @@ if __name__ == "__main__":
     model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
     # Move model to the appropriate device
     model.to(device)
-    print("Model loaded successfully.")
+    print("✅ Model loaded successfully! Ready to analyze. ✨")
 
     # Make a prediction
-    print(f"\nMaking prediction for {IMAGE_PATH}...")
+    print(f"\n🔬 Analyzing image: '{IMAGE_PATH}'...")
     predicted_label, confidence_score, all_probabilities = predict(IMAGE_PATH, model, device)
 
-    # Display the results
-    print("\n" + "="*30)
-    print("      PREDICTION RESULTS")
-    print("="*30)
-    print(f"-> Most Likely Class: {predicted_label.upper()}")
-    print(f"-> Confidence Score:  {confidence_score:.4f} ({confidence_score*100:.2f}%)")
-    print("-" * 30)
-    print("Full Class Probabilities:")
+    predicted_full_name = CLASS_NAMES_FULL.get(predicted_label, "Unknown")
+    print(f"\n🏆 Most Likely Diagnosis: {predicted_full_name} ({predicted_label.upper()})")
+    print(f"🎯 Confidence Level: {confidence_score * 100:.2f}%")
+    print("\n" + "-" * 50)
+    print("📊 Detailed Probability Distribution:")
+
     for i, prob in enumerate(all_probabilities):
-        print(f"  - {CLASS_NAMES[i]:<6}: {prob:.4f} ({prob*100:.2f}%)")
-    print("="*30)
+        class_name_short = CLASS_NAMES[i]
+        class_name_full = CLASS_NAMES_FULL.get(class_name_short, "Unknown")
+        # Create a simple text-based bar for visualization
+        bar = "█" * int(prob * 30)
+        print(f"   - {class_name_full:<45} | {prob*100:6.2f}% | {bar}")
